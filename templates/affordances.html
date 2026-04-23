@@ -1,0 +1,57 @@
+<div class="ofm-items-dialog">
+    <header class="ofm-items-header">
+        <div class="target"><strong>{{params.objectId}}</strong></div>
+        <div class="meta">
+            <span><em>world:</em> {{params.world}}</span>
+            <span><em>as:</em> {{params.perspective}}</span>
+            <span><em>context:</em> {{params.context}}</span>
+        </div>
+    </header>
+
+    {{#if loading}}
+        <p class="ofm-items-loading"><i class="fas fa-spinner fa-spin"></i> Querying Gaia…</p>
+    {{/if}}
+
+    {{#if error}}
+        <p class="ofm-items-error">{{error}}</p>
+    {{/if}}
+
+    {{#unless loading}}
+        {{#if inspectText}}
+            <section class="ofm-items-section">
+                <h4>Description</h4>
+                <pre class="ofm-items-inspect">{{inspectText}}</pre>
+            </section>
+        {{/if}}
+        {{#if inspectError}}
+            <p class="ofm-items-error">inspect: {{inspectError}}</p>
+        {{/if}}
+
+        {{#if influenceSummary}}
+            <section class="ofm-items-section">
+                <h4>Summary</h4>
+                <p class="ofm-items-summary">{{influenceSummary}}</p>
+            </section>
+        {{/if}}
+
+        {{#if hasItems}}
+            <section class="ofm-items-section">
+                <h4>Affordances</h4>
+                <ul class="ofm-items-affordances-list">
+                    {{#each items}}
+                        <li class="ofm-items-affordance" data-index="{{index}}">
+                            <span class="type type-{{type}}">{{typeLabel}}</span>
+                            <span class="source">{{source}}</span>
+                            {{#if intensity}}<span class="intensity">intensity {{intensity}}</span>{{/if}}
+                            {{#if propagation}}<span class="propagation">via {{propagation}}</span>{{/if}}
+                            {{#if affected}}<div class="affected"><em>affects:</em> {{affected}}</div>{{/if}}
+                        </li>
+                    {{/each}}
+                </ul>
+            </section>
+        {{/if}}
+        {{#if influenceError}}
+            <p class="ofm-items-error">influence: {{influenceError}}</p>
+        {{/if}}
+    {{/unless}}
+</div>

@@ -1,0 +1,123 @@
+.ofm-items-dialog {
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.ofm-items-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+}
+
+.ofm-items-header .target {
+    font-size: 15px;
+}
+
+.ofm-items-header .meta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    opacity: 0.75;
+    margin-top: 4px;
+}
+
+.ofm-items-section {
+    margin: 10px 0;
+}
+
+.ofm-items-section h4 {
+    margin: 0 0 4px 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+}
+
+.ofm-items-inspect {
+    white-space: pre-wrap;
+    background: rgba(0, 0, 0, 0.04);
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    max-height: 220px;
+    overflow: auto;
+}
+
+.ofm-items-summary {
+    margin: 0;
+}
+
+.ofm-items-affordances-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ofm-items-affordance {
+    padding: 6px 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: 6px 10px;
+    align-items: center;
+    transition: background 0.15s;
+}
+
+.ofm-items-affordance:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.ofm-items-affordance .type {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.ofm-items-affordance .type-physical { background: #b56b5720; color: #7a3a2b; }
+.ofm-items-affordance .type-social { background: #5b8dbe20; color: #2a4d73; }
+.ofm-items-affordance .type-economic { background: #c9a22720; color: #7a6410; }
+.ofm-items-affordance .type-informational { background: #5aa07b20; color: #2d6048; }
+.ofm-items-affordance .type-military { background: #8a404020; color: #572020; }
+.ofm-items-affordance .type-symbolic { background: #7b5da220; color: #473266; }
+.ofm-items-affordance .type-temporal { background: #7a7a7a20; color: #3d3d3d; }
+
+.ofm-items-affordance .source {
+    font-weight: 600;
+}
+
+.ofm-items-affordance .intensity,
+.ofm-items-affordance .propagation {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.ofm-items-affordance .affected {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    opacity: 0.8;
+}
+
+.ofm-items-loading {
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.ofm-items-error {
+    color: #a33;
+    font-size: 12px;
+}
+
+.ofm-items-hud-btn i {
+    font-size: 14px;
+}

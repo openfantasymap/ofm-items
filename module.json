@@ -1,0 +1,33 @@
+{
+  "id": "ofm-items",
+  "title": "FantasyMaps Items — Affordances",
+  "description": "Queries the Gaia world server for what you can do with an object, given a perspective and the scene's context. Hooks into Foundry tokens and ofm-shared-world ghosts.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "FantasyMaps [OpenHistoryMap team]",
+      "url": "https://www.fantasymaps.org",
+      "discord": "sirmmo#0100"
+    }
+  ],
+  "compatibility": {
+    "minimum": 11,
+    "verified": 13
+  },
+  "esmodules": [
+    "scripts/module.js"
+  ],
+  "styles": [
+    "styles/module.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "languages/en.json"
+    }
+  ],
+  "url": "https://github.com/openfantasymap/ofm-items",
+  "manifest": "https://raw.githubusercontent.com/openfantasymap/ofm-items/master/module.json",
+  "download": "https://github.com/openfantasymap/ofm-items/releases/latest/download/module.zip"
+}

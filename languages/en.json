@@ -1,0 +1,6 @@
+{
+    "ofm-items.hud.tooltip": "Affordances (what can I do here?)",
+    "ofm-items.errors.noWorld": "No FantasyMaps world flag on this scene.",
+    "ofm-items.errors.noObjectId": "No object id — set flags.ofm.objectId on the token or actor.",
+    "ofm-items.errors.missingTarget": "Missing world or object id."
+}
