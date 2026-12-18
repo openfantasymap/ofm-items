@@ -37,11 +37,11 @@ export class AffordancesDialog extends HandlebarsApplicationMixin(ApplicationV2)
         super(options);
         this.params = params;
         this.client = client;
-        this.state = { loading: true };
+        this.view = { loading: true };
     }
 
     async _prepareContext() {
-        const s = this.state;
+        const s = this.view;
         const items = (s.influence?.items ?? []).map((item, i) => ({
             index: i,
             source: item.source,
@@ -70,16 +70,16 @@ export class AffordancesDialog extends HandlebarsApplicationMixin(ApplicationV2)
     async load() {
         const { world, objectId, perspective, context } = this.params;
         if (!world || !objectId) {
-            this.state = { loading: false, error: L("Error.missingTarget") };
+            this.view = { loading: false, error: L("Error.missingTarget") };
             return this.render({ force: true });
         }
-        this.state = { loading: true };
+        this.view = { loading: true };
         await this.render({ force: true });
         const [inspect, influence] = await Promise.allSettled([
             this.client.inspect(world, objectId, { perspective, context }),
             this.client.influenceInspector(world, { target: objectId })
         ]);
-        this.state = {
+        this.view = {
             loading: false,
             inspect: inspect.status === "fulfilled" ? inspect.value : null,
             inspectError: inspect.status === "rejected" ? errorText(inspect.reason) : null,
@@ -90,7 +90,7 @@ export class AffordancesDialog extends HandlebarsApplicationMixin(ApplicationV2)
     }
 
     static #onUse(event, target) {
-        const item = this.state.influence?.items?.[Number(target.dataset.index)];
+        const item = this.view.influence?.items?.[Number(target.dataset.index)];
         if (!item) return;
         Hooks.callAll("ofmItemsAffordanceUse", {
             world: this.params.world,
