@@ -1,31 +1,32 @@
-import { GaiaClient } from "./gaia-client.js";
-import { AffordancesDialog } from "./affordances-dialog.js";
+import { GaiaClient, GaiaError } from "./gaia-client.js";
+import { AffordancesDialog, errorText } from "./affordances-dialog.js";
 
 const MODULE_ID = "ofm-items";
 const DEFAULT_GAIA_BASE = "https://api.gaia.fantasymaps.org";
+const L = (k, d) => (d ? game.i18n.format(`OFMITEMS.${k}`, d) : game.i18n.localize(`OFMITEMS.${k}`));
 
+/** The scene's world: Map Canvas 2 flags, else the 1.x ones. */
 function ofmFlags(scene) {
     const f = scene?.flags ?? {};
+    const v2 = f["ofm-map-canvas"] ?? {};
     const n = f.ofm ?? {};
     return {
-        world: n.world ?? f.ofmWorld ?? null,
-        bbox: n.bbox ?? f.ofmBbox ?? null,
-        context: n.context ?? null
+        world: v2.world ?? n.world ?? f.ofmWorld ?? null,
+        bbox: v2.bbox ?? n.bbox ?? f.ofmBbox ?? null,
+        context: n.context ?? v2.context ?? null
     };
 }
 
+function perspectiveActor() {
+    return canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null;
+}
+
 function resolvePerspective() {
-    const controlled = canvas?.tokens?.controlled?.[0];
-    if (controlled?.actor?.name) return controlled.actor.name;
-    const character = game.user?.character;
-    if (character?.name) return character.name;
-    return game.settings.get(MODULE_ID, "DEFAULT_PERSPECTIVE") || "Human adult";
+    return perspectiveActor()?.name || game.settings.get(MODULE_ID, "DEFAULT_PERSPECTIVE") || "Human adult";
 }
 
 function resolveContext(scene) {
-    const sceneCtx = ofmFlags(scene).context;
-    if (sceneCtx) return sceneCtx;
-    return game.settings.get(MODULE_ID, "DEFAULT_CONTEXT") || "generic";
+    return ofmFlags(scene).context || game.settings.get(MODULE_ID, "DEFAULT_CONTEXT") || "generic";
 }
 
 function getClient() {
@@ -36,17 +37,14 @@ function getClient() {
 function resolveFromToken(token) {
     const doc = token.document ?? token;
     const scene = doc.parent ?? canvas.scene;
-    const flags = ofmFlags(scene);
-    const objectId =
-        doc.flags?.ofm?.objectId ??
-        doc.actor?.flags?.ofm?.objectId ??
-        doc.flags?.[MODULE_ID]?.objectId ??
-        null;
+    const objectId = doc.flags?.ofm?.objectId ?? doc.actor?.flags?.ofm?.objectId ?? doc.flags?.[MODULE_ID]?.objectId ?? null;
     return {
-        world: flags.world,
+        world: ofmFlags(scene).world,
         objectId,
         perspective: resolvePerspective(),
         context: resolveContext(scene),
+        actorId: perspectiveActor()?.id ?? null,
+        sceneId: scene?.id ?? null,
         source: { type: "token", tokenId: doc.id }
     };
 }
@@ -57,91 +55,69 @@ function resolveFromGhost(payload) {
         objectId: payload.id,
         perspective: resolvePerspective(),
         context: resolveContext(payload.scene),
+        actorId: perspectiveActor()?.id ?? null,
+        sceneId: payload.scene?.id ?? null,
         source: { type: "ghost", ghostId: payload.id, attrs: payload.attrs }
     };
 }
 
 async function openAffordances(params) {
     if (!params.world) {
-        ui.notifications.warn(game.i18n.localize("ofm-items.errors.noWorld"));
-        return;
+        ui.notifications.warn(L("Error.noWorld"));
+        return null;
     }
     if (!params.objectId) {
-        ui.notifications.warn(game.i18n.localize("ofm-items.errors.noObjectId"));
-        return;
+        ui.notifications.warn(L("Error.noObjectId"));
+        return null;
     }
     const dialog = new AffordancesDialog(params, getClient());
-    dialog.render(true);
     await dialog.load();
     return dialog;
 }
 
 function registerSettings() {
-    game.settings.register(MODULE_ID, "GAIA_BASE_URL", {
-        name: "Gaia Base URL",
-        hint: "HTTPS endpoint of the Gaia world server.",
-        scope: "world",
-        config: true,
-        type: String,
-        default: DEFAULT_GAIA_BASE
+    const reg = (key, data) => game.settings.register(MODULE_ID, key, {
+        name: `OFMITEMS.Settings.${key}.Name`, hint: `OFMITEMS.Settings.${key}.Hint`, scope: "world", config: true, type: String, ...data
     });
-    game.settings.register(MODULE_ID, "DEFAULT_PERSPECTIVE", {
-        name: "Default Perspective",
-        hint: "Fallback when no actor is controlled or assigned to the user.",
-        scope: "world",
-        config: true,
-        type: String,
-        default: "Human adult"
-    });
-    game.settings.register(MODULE_ID, "DEFAULT_CONTEXT", {
-        name: "Default Context",
-        hint: "Fallback when a scene has no flags.ofm.context set.",
-        scope: "world",
-        config: true,
-        type: String,
-        default: "generic"
-    });
+    reg("GAIA_BASE_URL", { default: DEFAULT_GAIA_BASE });
+    reg("DEFAULT_PERSPECTIVE", { default: "Human adult" });
+    reg("DEFAULT_CONTEXT", { default: "generic" });
 }
 
+/** The Token HUD button, only on tokens that point at a world object. */
 function addTokenHUDButton(hud, html) {
-    if (!game.user.isGM && !game.settings.get(MODULE_ID, "GAIA_BASE_URL")) return;
-    const root = html[0] ?? html;
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    const token = hud.object;
+    const params = token ? resolveFromToken(token) : null;
+    if (!root || !params?.objectId || root.querySelector(".ofm-items-hud-btn")) return;
     const col = root.querySelector(".col.left") ?? root.querySelector(".left");
     if (!col) return;
-
-    const btn = document.createElement("div");
+    const btn = document.createElement("button");
+    btn.type = "button";
     btn.className = "control-icon ofm-items-hud-btn";
-    btn.title = game.i18n.localize("ofm-items.hud.tooltip");
+    btn.dataset.tooltip = L("Hud.tooltip");
+    btn.setAttribute("aria-label", L("Hud.tooltip"));
     btn.innerHTML = '<i class="fas fa-hand-sparkles"></i>';
     btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
-        const token = hud.object;
-        if (!token) return;
-        const params = resolveFromToken(token);
-        await openAffordances(params);
+        await openAffordances(resolveFromToken(token));
     });
     col.appendChild(btn);
-}
-
-function wireGhostClickIntegration() {
-    const sw = game.modules.get("ofm-shared-world");
-    if (!sw?.active) return;
-    Hooks.on("ofmSharedWorldGhostClick", async (payload) => {
-        const params = resolveFromGhost(payload);
-        await openAffordances(params);
-    });
 }
 
 Hooks.once("init", () => registerSettings());
 
 Hooks.once("ready", () => {
-    wireGhostClickIntegration();
-
+    if (game.modules.get("ofm-shared-world")?.active) {
+        Hooks.on("ofmSharedWorldGhostClick", (payload) => openAffordances(resolveFromGhost(payload)));
+    }
     const mod = game.modules.get(MODULE_ID);
     if (mod) {
         mod.api = {
             GaiaClient,
+            GaiaError,
             getClient,
+            errorText,
             open: openAffordances,
             resolveFromToken,
             resolveFromGhost,

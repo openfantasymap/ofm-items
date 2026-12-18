@@ -1,0 +1,8 @@
+{
+  "name": "ofm-items",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/gaia.test.mjs"
+  }
+}

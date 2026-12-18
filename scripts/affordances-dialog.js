@@ -1,41 +1,37 @@
-const INFLUENCE_LABELS = {
-    physical: "Physical",
-    social: "Social",
-    economic: "Economic",
-    informational: "Informational",
-    military: "Military",
-    symbolic: "Symbolic",
-    temporal: "Temporal"
-};
+// The affordances window: what an object is, and what can be done with it here.
+// ApplicationV2 (Foundry v12 and v13).
+
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+const TYPES = ["physical", "social", "economic", "informational", "military", "symbolic", "temporal"];
+const L = (k, d) => (d ? game.i18n.format(`OFMITEMS.${k}`, d) : game.i18n.localize(`OFMITEMS.${k}`));
 
 function describeInspect(payload) {
     if (payload == null) return "";
     if (typeof payload === "string") return payload;
-    // try common keys first
-    const text = payload.description
-        ?? payload.summary
-        ?? payload.text
-        ?? payload.narrative
-        ?? null;
+    const text = payload.description ?? payload.summary ?? payload.text ?? payload.narrative ?? null;
     if (text) return text;
-    // fall back to pretty JSON
-    try { return JSON.stringify(payload, null, 2); }
-    catch (_) { return String(payload); }
+    try { return JSON.stringify(payload, null, 2); } catch (_) { return String(payload); }
 }
 
-export class AffordancesDialog extends Application {
+export function errorText(err) {
+    const code = err?.code ?? "server";
+    const key = `OFMITEMS.Error.${code}`;
+    return game.i18n.has(key) ? game.i18n.format(key, { url: err?.url ?? "", status: err?.status ?? "" }) : String(err?.message ?? err);
+}
 
-    static get defaultOptions() {
-        return foundry.utils.mergeObject(super.defaultOptions, {
-            id: "ofm-items-affordances",
-            title: "Affordances",
-            template: "modules/ofm-items/templates/affordances.html",
-            classes: ["ofm-items", "ofm-items-affordances"],
-            width: 540,
-            height: "auto",
-            resizable: true
-        });
-    }
+export class AffordancesDialog extends HandlebarsApplicationMixin(ApplicationV2) {
+    static DEFAULT_OPTIONS = {
+        id: "ofm-items-affordances-{id}",
+        classes: ["ofm-items", "ofm-items-affordances"],
+        window: { title: "OFMITEMS.Dialog.title", icon: "fas fa-hand-sparkles", resizable: true },
+        position: { width: 540, height: "auto" },
+        actions: {
+            use: AffordancesDialog.#onUse,
+            retry: AffordancesDialog.#onRetry
+        }
+    };
+
+    static PARTS = { main: { template: "modules/ofm-items/templates/affordances.hbs" } };
 
     constructor(params, client, options = {}) {
         super(options);
@@ -44,72 +40,73 @@ export class AffordancesDialog extends Application {
         this.state = { loading: true };
     }
 
-    getData() {
-        const p = this.params;
+    async _prepareContext() {
         const s = this.state;
         const items = (s.influence?.items ?? []).map((item, i) => ({
             index: i,
             source: item.source,
-            type: item.influence_type,
-            typeLabel: INFLUENCE_LABELS[item.influence_type] ?? item.influence_type,
+            type: TYPES.includes(item.influence_type) ? item.influence_type : "other",
+            typeLabel: TYPES.includes(item.influence_type) ? L(`Type.${item.influence_type}`) : (item.influence_type ?? ""),
             intensity: typeof item.intensity === "number" ? item.intensity.toFixed(2) : "",
             propagation: Array.isArray(item.propagation_mechanism) ? item.propagation_mechanism.join(", ") : "",
-            affected: Array.isArray(item.affected_entities) ? item.affected_entities.join(", ") : "",
-            raw: item
+            affected: Array.isArray(item.affected_entities) ? item.affected_entities.join(", ") : ""
         }));
+        const bothFailed = !s.loading && s.inspectError && s.influenceError;
         return {
-            params: p,
+            params: this.params,
             loading: s.loading,
             error: s.error,
+            down: bothFailed ? s.inspectError : null,
             inspectText: describeInspect(s.inspect),
-            inspectError: s.inspectError,
+            inspectError: bothFailed ? null : s.inspectError,
             influenceSummary: s.influence?.summary ?? "",
-            influenceError: s.influenceError,
+            influenceError: bothFailed ? null : s.influenceError,
             items,
-            hasItems: items.length > 0
+            hasItems: items.length > 0,
+            empty: !s.loading && !bothFailed && !items.length && !describeInspect(s.inspect)
         };
     }
 
     async load() {
         const { world, objectId, perspective, context } = this.params;
         if (!world || !objectId) {
-            this.state = { loading: false, error: game.i18n.localize("ofm-items.errors.missingTarget") };
-            return this.render(false);
+            this.state = { loading: false, error: L("Error.missingTarget") };
+            return this.render({ force: true });
         }
         this.state = { loading: true };
-        this.render(false);
-
+        await this.render({ force: true });
         const [inspect, influence] = await Promise.allSettled([
             this.client.inspect(world, objectId, { perspective, context }),
             this.client.influenceInspector(world, { target: objectId })
         ]);
-
         this.state = {
             loading: false,
             inspect: inspect.status === "fulfilled" ? inspect.value : null,
-            inspectError: inspect.status === "rejected" ? String(inspect.reason?.message ?? inspect.reason) : null,
+            inspectError: inspect.status === "rejected" ? errorText(inspect.reason) : null,
             influence: influence.status === "fulfilled" ? influence.value : null,
-            influenceError: influence.status === "rejected" ? String(influence.reason?.message ?? influence.reason) : null
+            influenceError: influence.status === "rejected" ? errorText(influence.reason) : null
         };
-        this.render(false);
+        return this.render();
     }
 
-    activateListeners(html) {
-        super.activateListeners(html);
-        const root = html[0] ?? html;
-        root.querySelectorAll(".ofm-items-affordance").forEach((el) => {
-            el.addEventListener("click", () => {
-                const i = Number(el.dataset.index);
-                const item = this.state.influence?.items?.[i];
-                if (!item) return;
-                Hooks.callAll("ofmItemsAffordanceUse", {
-                    world: this.params.world,
-                    objectId: this.params.objectId,
-                    perspective: this.params.perspective,
-                    context: this.params.context,
-                    item
-                });
-            });
+    static #onUse(event, target) {
+        const item = this.state.influence?.items?.[Number(target.dataset.index)];
+        if (!item) return;
+        Hooks.callAll("ofmItemsAffordanceUse", {
+            world: this.params.world,
+            objectId: this.params.objectId,
+            perspective: this.params.perspective,
+            context: this.params.context,
+            actorId: this.params.actorId ?? null,
+            tokenId: this.params.source?.tokenId ?? null,
+            sceneId: this.params.sceneId ?? null,
+            userId: game.user.id,
+            item
         });
+        ui.notifications.info(L("Dialog.used", { source: item.source ?? "" }));
+    }
+
+    static #onRetry() {
+        this.load();
     }
 }

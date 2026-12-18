@@ -1,0 +1,56 @@
+{
+  "OFMITEMS": {
+    "Hud": {
+      "tooltip": "Possibilità: cosa posso fare con questo?"
+    },
+    "Dialog": {
+      "title": "Possibilità",
+      "world": "mondo:",
+      "as": "come:",
+      "context": "contesto:",
+      "loading": "Chiedo a Gaia…",
+      "description": "Descrizione",
+      "summary": "Riassunto",
+      "affordances": "Possibilità",
+      "intensity": "intensità",
+      "via": "tramite",
+      "affects": "riguarda:",
+      "retry": "Riprova",
+      "empty": "Gaia non sa ancora nulla di questo oggetto.",
+      "used": "Possibilità usata: {source}"
+    },
+    "Type": {
+      "physical": "Fisica",
+      "social": "Sociale",
+      "economic": "Economica",
+      "informational": "Informativa",
+      "military": "Militare",
+      "symbolic": "Simbolica",
+      "temporal": "Temporale"
+    },
+    "Error": {
+      "title": "Il server del mondo Gaia non risponde",
+      "down": "A {url} non risponde nessuno. Gaia potrebbe essere giù: riprova più tardi, o controlla l'URL di Gaia nelle impostazioni del modulo.",
+      "timeout": "Gaia ci ha messo troppo a rispondere. Riprova fra poco.",
+      "not_found": "Gaia non conosce questo mondo o oggetto.",
+      "server": "Gaia ha risposto con un errore (HTTP {status}).",
+      "noWorld": "Questa scena non viene da un mondo FantasyMaps (creala con FantasyMaps Map Canvas).",
+      "noObjectId": "Questo token non è legato a un oggetto del mondo: imposta flags.ofm.objectId sul token o sul suo attore.",
+      "missingTarget": "Manca il mondo o l'id dell'oggetto."
+    },
+    "Settings": {
+      "GAIA_BASE_URL": {
+        "Name": "URL del server Gaia",
+        "Hint": "Il server del mondo Gaia che risponde a \"cosa posso fare con questo?\". Predefinito: https://api.gaia.fantasymaps.org."
+      },
+      "DEFAULT_PERSPECTIVE": {
+        "Name": "Prospettiva predefinita",
+        "Hint": "Chi chiede, quando nessun token è selezionato e l'utente non ha un personaggio."
+      },
+      "DEFAULT_CONTEXT": {
+        "Name": "Contesto predefinito",
+        "Hint": "La situazione, quando la scena non ne imposta una (flags.ofm.context)."
+      }
+    }
+  }
+}

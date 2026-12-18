@@ -1,6 +1,56 @@
 {
-    "ofm-items.hud.tooltip": "Affordances (what can I do here?)",
-    "ofm-items.errors.noWorld": "No FantasyMaps world flag on this scene.",
-    "ofm-items.errors.noObjectId": "No object id — set flags.ofm.objectId on the token or actor.",
-    "ofm-items.errors.missingTarget": "Missing world or object id."
+  "OFMITEMS": {
+    "Hud": {
+      "tooltip": "Affordances: what can I do with this?"
+    },
+    "Dialog": {
+      "title": "Affordances",
+      "world": "world:",
+      "as": "as:",
+      "context": "context:",
+      "loading": "Asking Gaia…",
+      "description": "Description",
+      "summary": "Summary",
+      "affordances": "Affordances",
+      "intensity": "intensity",
+      "via": "via",
+      "affects": "affects:",
+      "retry": "Try again",
+      "empty": "Gaia knows nothing about this object yet.",
+      "used": "Affordance used: {source}"
+    },
+    "Type": {
+      "physical": "Physical",
+      "social": "Social",
+      "economic": "Economic",
+      "informational": "Informational",
+      "military": "Military",
+      "symbolic": "Symbolic",
+      "temporal": "Temporal"
+    },
+    "Error": {
+      "title": "The Gaia world server does not answer",
+      "down": "Nothing answers at {url}. Gaia may be down: try again later, or check the Gaia URL in the module settings.",
+      "timeout": "Gaia took too long to answer. Try again in a moment.",
+      "not_found": "Gaia does not know this world or object.",
+      "server": "Gaia answered with an error (HTTP {status}).",
+      "noWorld": "This scene is not from a FantasyMaps world (make it with FantasyMaps Map Canvas).",
+      "noObjectId": "This token is not tied to a world object: set flags.ofm.objectId on the token or its actor.",
+      "missingTarget": "Missing world or object id."
+    },
+    "Settings": {
+      "GAIA_BASE_URL": {
+        "Name": "Gaia server URL",
+        "Hint": "The Gaia world server that answers \"what can I do with this?\". Default: https://api.gaia.fantasymaps.org."
+      },
+      "DEFAULT_PERSPECTIVE": {
+        "Name": "Default perspective",
+        "Hint": "Who is asking, when no token is selected and the user has no character."
+      },
+      "DEFAULT_CONTEXT": {
+        "Name": "Default context",
+        "Hint": "The situation, when the scene does not set one (flags.ofm.context)."
+      }
+    }
+  }
 }

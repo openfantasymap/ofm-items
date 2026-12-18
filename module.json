@@ -2,7 +2,7 @@
   "id": "ofm-items",
   "title": "FantasyMaps Items — Affordances",
   "description": "Queries the Gaia world server for what you can do with an object, given a perspective and the scene's context. Hooks into Foundry tokens and ofm-shared-world ghosts.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "authors": [
     {
       "name": "FantasyMaps [OpenHistoryMap team]",
@@ -11,8 +11,8 @@
     }
   ],
   "compatibility": {
-    "minimum": 11,
-    "verified": 13
+    "minimum": "12",
+    "verified": "13"
   },
   "esmodules": [
     "scripts/module.js"
@@ -25,9 +25,28 @@
       "lang": "en",
       "name": "English",
       "path": "languages/en.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "languages/it.json"
     }
   ],
   "url": "https://github.com/openfantasymap/ofm-items",
-  "manifest": "https://raw.githubusercontent.com/openfantasymap/ofm-items/master/module.json",
-  "download": "https://github.com/openfantasymap/ofm-items/releases/latest/download/module.zip"
+  "manifest": "https://github.com/openfantasymap/ofm-items/releases/latest/download/module.json",
+  "download": "https://github.com/openfantasymap/ofm-items/releases/latest/download/module.zip",
+  "relationships": {
+    "recommends": [
+      {
+        "id": "ofm-shared-world",
+        "type": "module",
+        "reason": "Click a ghost to see its affordances."
+      },
+      {
+        "id": "ofm-map-canvas",
+        "type": "module",
+        "reason": "Scenes made from FantasyMaps worlds carry the world the affordances are asked about."
+      }
+    ]
+  }
 }

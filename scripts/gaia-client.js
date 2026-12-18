@@ -1,6 +1,21 @@
+// A thin client for the Gaia world server. Errors carry a `code` the UI turns into words:
+// down (no answer), timeout, not_found, server (any other HTTP error).
+
+export class GaiaError extends Error {
+    constructor(code, message, { status = null, url = "" } = {}) {
+        super(message);
+        this.name = "GaiaError";
+        this.code = code;
+        this.status = status;
+        this.url = url;
+    }
+}
+
 export class GaiaClient {
-    constructor(baseUrl) {
-        this.base = String(baseUrl ?? "").replace(/\/+$/, "");
+    constructor(baseUrl, { fetchImpl = globalThis.fetch?.bind(globalThis), timeoutMs = 30000 } = {}) {
+        this.base = String(baseUrl ?? "").trim().replace(/\/+$/, "");
+        this.fetch = fetchImpl;
+        this.timeoutMs = timeoutMs;
     }
 
     _url(world, path, query) {
@@ -8,20 +23,34 @@ export class GaiaClient {
         return `${this.base}/${encodeURIComponent(world)}${path}${qs}`;
     }
 
-    async _get(url) {
-        const res = await fetch(url, { headers: { accept: "application/json" } });
-        if (!res.ok) throw new Error(`Gaia ${res.status} ${url}`);
-        return res.json();
+    async _request(url, init = {}) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
+        let res;
+        try {
+            res = await this.fetch(url, { ...init, signal: ctrl.signal, headers: { accept: "application/json", ...(init.headers ?? {}) } });
+        } catch (err) {
+            if (ctrl.signal.aborted) throw new GaiaError("timeout", "Gaia took too long", { url });
+            throw new GaiaError("down", `Gaia does not answer (${err?.message ?? err})`, { url });
+        } finally {
+            clearTimeout(timer);
+        }
+        if (!res.ok) {
+            // a proxy in front of a stopped Gaia answers 502/503/504
+            const code = res.status === 404 ? "not_found" : [502, 503, 504].includes(res.status) ? "down" : "server";
+            throw new GaiaError(code, `Gaia ${res.status}`, { status: res.status, url });
+        }
+        try {
+            return await res.json();
+        } catch (_) {
+            throw new GaiaError("server", "Gaia sent a reply that is not JSON", { status: res.status, url });
+        }
     }
 
-    async _post(url, body) {
-        const res = await fetch(url, {
-            method: "POST",
-            headers: { "content-type": "application/json", accept: "application/json" },
-            body: JSON.stringify(body)
-        });
-        if (!res.ok) throw new Error(`Gaia ${res.status} ${url}`);
-        return res.json();
+    _get(url) { return this._request(url); }
+
+    _post(url, body) {
+        return this._request(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     }
 
     // GET /{world}/inspect?obj=&perspective=&context=

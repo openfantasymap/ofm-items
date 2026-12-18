@@ -1,0 +1,60 @@
+<div class="ofm-items-dialog">
+    <header class="ofm-items-header">
+        <div class="target"><strong>{{params.objectId}}</strong></div>
+        <div class="meta">
+            <span><em>{{localize "OFMITEMS.Dialog.world"}}</em> {{params.world}}</span>
+            <span><em>{{localize "OFMITEMS.Dialog.as"}}</em> {{params.perspective}}</span>
+            <span><em>{{localize "OFMITEMS.Dialog.context"}}</em> {{params.context}}</span>
+        </div>
+    </header>
+
+    {{#if loading}}
+        <p class="ofm-items-loading"><i class="fas fa-spinner fa-spin"></i> {{localize "OFMITEMS.Dialog.loading"}}</p>
+    {{/if}}
+
+    {{#if error}}<p class="ofm-items-error">{{error}}</p>{{/if}}
+
+    {{#if down}}
+        <div class="ofm-items-down" role="alert">
+            <i class="fas fa-plug-circle-xmark"></i>
+            <div><strong>{{localize "OFMITEMS.Error.title"}}</strong><p>{{down}}</p>
+            <button type="button" data-action="retry"><i class="fas fa-rotate-right"></i> {{localize "OFMITEMS.Dialog.retry"}}</button></div>
+        </div>
+    {{/if}}
+
+    {{#unless loading}}
+        {{#if inspectText}}
+            <section class="ofm-items-section">
+                <h4>{{localize "OFMITEMS.Dialog.description"}}</h4>
+                <pre class="ofm-items-inspect">{{inspectText}}</pre>
+            </section>
+        {{/if}}
+        {{#if inspectError}}<p class="ofm-items-error">{{localize "OFMITEMS.Dialog.description"}}: {{inspectError}}</p>{{/if}}
+
+        {{#if influenceSummary}}
+            <section class="ofm-items-section">
+                <h4>{{localize "OFMITEMS.Dialog.summary"}}</h4>
+                <p class="ofm-items-summary">{{influenceSummary}}</p>
+            </section>
+        {{/if}}
+
+        {{#if hasItems}}
+            <section class="ofm-items-section">
+                <h4>{{localize "OFMITEMS.Dialog.affordances"}}</h4>
+                <ul class="ofm-items-affordances-list">
+                    {{#each items}}
+                        <li><button type="button" class="ofm-items-affordance" data-action="use" data-index="{{index}}">
+                            <span class="type type-{{type}}">{{typeLabel}}</span>
+                            <span class="source">{{source}}</span>
+                            {{#if intensity}}<span class="intensity">{{localize "OFMITEMS.Dialog.intensity"}} {{intensity}}</span>{{/if}}
+                            {{#if propagation}}<span class="propagation">{{localize "OFMITEMS.Dialog.via"}} {{propagation}}</span>{{/if}}
+                            {{#if affected}}<span class="affected"><em>{{localize "OFMITEMS.Dialog.affects"}}</em> {{affected}}</span>{{/if}}
+                        </button></li>
+                    {{/each}}
+                </ul>
+            </section>
+        {{/if}}
+        {{#if influenceError}}<p class="ofm-items-error">{{localize "OFMITEMS.Dialog.affordances"}}: {{influenceError}}</p>{{/if}}
+        {{#if empty}}<p class="ofm-items-loading">{{localize "OFMITEMS.Dialog.empty"}}</p>{{/if}}
+    {{/unless}}
+</div>

@@ -1,4 +1,4 @@
-![](https://img.shields.io/badge/Foundry-v11--v13-informational)
+![](https://img.shields.io/badge/Foundry-v12--v13-informational)
 
 # FantasyMaps Items — Affordances
 
@@ -10,13 +10,13 @@ A thin Foundry client for the [Gaia world server](https://api.gaia.fantasymaps.o
 
 | Trigger | Source |
 | --- | --- |
-| **Token HUD button** (hand-sparkles icon) | `renderTokenHUD` hook adds a button in the left column |
+| **Token HUD button** (hand-sparkles icon) | `renderTokenHUD` adds it in the left column of tokens tied to a world object (`flags.ofm.objectId`) |
 | **Ghost click** | If `ofm-shared-world` is active and a ghost has `attrs.interactive = true`, clicking it opens the same dialog via `ofmSharedWorldGhostClick` |
 | **Macro** | `game.modules.get("ofm-items").api.open({ world, objectId, perspective, context })` |
 
 ## Resolution rules
 
-- `world` ← `scene.flags.ofm.world` (or legacy `scene.flags.ofmWorld`).
+- `world` ← `scene.flags.ofm-map-canvas.world` (Map Canvas 2), else `scene.flags.ofm.world` or the legacy `scene.flags.ofmWorld`.
 - `objectId`:
   - Token: `token.flags.ofm.objectId` → `actor.flags.ofm.objectId` → `token.flags.ofm-items.objectId`.
   - Ghost: the geomqtt `id` from the payload.
@@ -63,5 +63,7 @@ This module doesn't implement any *effect* — other OFM modules (or your macros
 
 ## Compatibility
 
-- Foundry **v11 – v13**.
+- Foundry **v12 – v13** (the dialog is an ApplicationV2).
+- When Gaia does not answer, the dialog says so (with Try again) instead of showing raw HTTP errors. English and Italian.
+- `ofmItemsAffordanceUse` carries `actorId`, `tokenId`, `sceneId` and `userId` with the item, so Tabula (or a macro) can log who used what.
 - Optional runtime integration with `ofm-shared-world`; works standalone without it.

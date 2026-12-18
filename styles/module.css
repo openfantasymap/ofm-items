@@ -121,3 +121,12 @@
 .ofm-items-hud-btn i {
     font-size: 14px;
 }
+
+.ofm-items-affordances .window-content { padding: 0; }
+.ofm-items-affordances-list li { list-style: none; }
+button.ofm-items-affordance { width: 100%; text-align: left; font: inherit; line-height: 1.3; background: transparent; color: inherit; }
+.ofm-items-down { display: flex; gap: 10px; padding: 8px 10px; border-left: 3px solid #c0504a; background: rgba(192, 80, 74, 0.1); border-radius: 4px; }
+.ofm-items-down > i { color: #c0504a; font-size: 18px; padding-top: 2px; }
+.ofm-items-down p { margin: 2px 0 6px; }
+.ofm-items-down button { width: auto; line-height: 24px; padding: 0 10px; }
+.ofm-items-error { color: #c0504a; }
