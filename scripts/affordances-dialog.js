@@ -16,7 +16,9 @@ function describeInspect(payload) {
 export function errorText(err) {
     const code = err?.code ?? "server";
     const key = `OFMITEMS.Error.${code}`;
-    return game.i18n.has(key) ? game.i18n.format(key, { url: err?.url ?? "", status: err?.status ?? "" }) : String(err?.message ?? err);
+    let url = err?.url ?? "";
+    try { url = new URL(url).origin; } catch (_) { /* keep it */ }
+    return game.i18n.has(key) ? game.i18n.format(key, { url, status: err?.status ?? "" }) : String(err?.message ?? err);
 }
 
 export class AffordancesDialog extends HandlebarsApplicationMixin(ApplicationV2) {
